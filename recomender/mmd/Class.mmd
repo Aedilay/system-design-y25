@@ -1,0 +1,8 @@
+erDiagram
+    USERS ||--o{ SUBSCRIPTIONS: subscribes
+    USERS ||--o{ POSTS: authors
+    USERS ||--o{ COMMENTS: writes
+    POSTS ||--o{ COMMENTS: has
+    POSTS ||--o{ OUTBOX_EVENTS: generates
+    POSTS ||--o{ FEED: fanout_to
+    USERS ||--o{ FEED: consumes

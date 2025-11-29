@@ -1,0 +1,51 @@
+flowchart LR
+    G[Gateway]
+
+    subgraph FeedService["Feed Service"]
+        FC[FeedController]
+        FCache[(Redis: feed_cache)]
+        FDB[(ScyllaDB: feed)]
+    end
+
+    subgraph PostService["Post Service"]
+        PC[PostController]
+        PCache[(Redis: post_cache)]
+        PDB[(ScyllaDB: posts)]
+        Outbox[(Transactional Outbox)]
+    end
+
+    subgraph CommentsService["Comments Service"]
+        CC[CommentsController]
+        CCache[(Redis: comments_cache)]
+        CDB[(ScyllaDB: comments)]
+    end
+
+    subgraph UserService["User Service"]
+        UC[UserController]
+        UDB[(Postgres: users)]
+    end
+
+    K[(Kafka)]
+
+    subgraph NotificationService["Notification Service"]
+        WS[WS Gateway]
+        RPub[(Redis Pub/Sub)]
+    end
+
+    G --> FC
+    G --> PC
+    G --> CC
+    G --> UC
+    FC --> FCache
+    FC --> FDB
+    FC --> PC
+    PC --> PCache
+    PC --> PDB
+    PC --> Outbox
+    CC --> CCache
+    CC --> CDB
+    CC --> K
+    Outbox --> K
+    K --> FC
+    K --> WS
+    WS --> RPub

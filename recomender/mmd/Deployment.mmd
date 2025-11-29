@@ -1,0 +1,57 @@
+flowchart LR
+    subgraph K8s["Kubernetes Cluster"]
+        subgraph FS["Feed Service"]
+            FS1[Feed Pod]
+        end
+        subgraph PS["Post Service"]
+            PS1[Post Pod]
+            OP[Outbox Poller]
+        end
+        subgraph CS["Comments Service"]
+            CS1[Comments Pod]
+        end
+        subgraph US["User Service"]
+            US1[User Pod]
+        end
+        subgraph NS["Notification service"]
+            NS1[Notification service pod]
+        end
+        subgraph API["API Gateway"]
+            AP1[Gateway Pod]
+        end
+
+        subgraph Redis["Redis Cluster"]
+            RC[(Redis)]
+        end
+
+        subgraph Scylla["ScyllaDB Cluster"]
+            SC[(ScyllaDB)]
+        end
+
+        subgraph Kafka["Kafka Cluster"]
+            KF[(Kafka)]
+        end
+
+        subgraph PG["Postgres HA"]
+            PG1[(Primary)]
+            PG2[(Replica)]
+        end
+    end
+
+    FS1 --> RC
+    FS1 --> SC
+    PS1 --> RC
+    PS1 --> SC
+    PS1 --> PG1
+    OP --> PG2
+    OP --> KF
+    CS1 --> SC
+    CS1 --> RC
+    KF --> NS1
+    FS --> CS
+    CS --> KF
+
+    API --> PS
+    API --> CS
+    API --> FS
+    API --> US

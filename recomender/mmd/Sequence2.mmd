@@ -1,0 +1,28 @@
+sequenceDiagram
+    actor User
+    User ->> Gateway: GET /feed?cursor=X
+    Gateway ->> FeedService: getFeed()
+
+    FeedService ->> FCache: GET feed:{userId}
+    alt cache hit
+        FCache -->> FeedService: post_ids
+    else cache miss
+        FeedService ->> FDB: SELECT 100 posts
+        FDB -->> FeedService: post_ids
+        FeedService ->> FCache: SET feed:{userId}
+    end
+
+    FeedService ->> PostService: hydrate(post_ids)
+    PostService ->> PCache: GET post:{id}
+
+    alt post cache hit
+        PCache -->> PostService: post
+    else cache miss
+        PostService ->> PDB: SELECT posts
+        PDB -->> PostService: posts
+        PostService ->> PCache: SET
+    end
+
+    PostService -->> FeedService: hydrated posts
+    FeedService -->> Gateway: JSON feed
+    Gateway -->> User: feed response

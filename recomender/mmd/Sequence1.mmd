@@ -1,0 +1,15 @@
+sequenceDiagram
+    actor User
+    User ->> Gateway: POST /posts
+    Gateway ->> PostService: createPost()
+    PostService ->> PDB: INSERT post
+    PostService ->> Outbox: INSERT post_created (same tx)
+    PostService ->> Gateway: 200 OK
+    Note over Outbox: Outbox Processor
+    Outbox ->> Kafka: publish post_created
+    Kafka ->> FeedService: post_created event
+
+    alt fan-out-on-write
+        FeedService ->> UsersService: get subscribers
+        FeedService ->> FeedDB: append post to user feeds
+    end

@@ -1,0 +1,11 @@
+sequenceDiagram
+    actor User
+    User ->> Gateway: POST /posts/{id}/comments
+    Gateway ->> CommentsService: addComment()
+
+    CommentsService ->> CDB: INSERT comment
+    CommentsService ->> CCache: update last 100
+    CommentsService ->> Kafka: publish comment_added
+
+    Kafka ->> NotificationService: event
+    NotificationService -->> User: Notification

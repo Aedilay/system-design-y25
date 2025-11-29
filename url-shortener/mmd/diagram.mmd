@@ -1,0 +1,59 @@
+%%{
+  init: {
+    'flowchart': {
+      'diagramPadding': 20,
+      'nodeSpacing': 50,
+      'rankSpacing': 70,
+      'curve': 'basis'
+    }
+  }
+}%%
+flowchart LR
+    subgraph CDN
+        CDNNode["CDN"]
+    end
+
+    subgraph RedisCluster
+        Redis1[(Redis1)]
+        Redis2[(Redis2)]
+    end
+
+    subgraph KafkaCluster
+        KafkaB[(Kafka Broker)]
+    end
+
+    subgraph App
+        direction TB
+        T1["tiny-url service"]
+        U1["users-service"]
+        A2[("LRU Cache")]
+    end
+
+    subgraph CassandraCluster
+        C1[(Cassandra1)]
+        C2[(Cassandra2)]
+        C3[(Cassandra3)]
+    end
+
+    subgraph Geo
+        GeoDNS["GeoDNS"]
+    end
+
+    subgraph API
+        Gateway[API Gateway]
+    end
+
+    User((User)) --> CDNNode --> GeoDNS --> Gateway
+    Gateway -->|POST /shorten| T1
+    Gateway -->|" GET /{short_key} "| T1
+    Gateway -->|" POST /auth "| U1
+    T1 -->|" GET /user/token "| U1
+    T1 --> A2
+    A2 -->|Cache hit| T1
+    T1 -->|Write - through → Redis| RedisCluster
+    RedisCluster -->|Cache hit| T1
+    T1 -->|Cache miss → Cassandra| CassandraCluster
+    CassandraCluster -->|Update Cache → Redis| T1
+    T1 -->|HTTP 301 Redirect| Gateway
+    T1 -->|" Produce Click Event "| KafkaB
+    KafkaB -->|" Consume Batch "| T1
