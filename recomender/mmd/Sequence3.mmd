@@ -8,4 +8,5 @@ sequenceDiagram
     CommentsService ->> Kafka: publish comment_added
 
     Kafka ->> NotificationService: event
-    NotificationService -->> User: Notification
+    NotificationService ->> Firebase: push-notification
+    Firebase ->> User: Notification

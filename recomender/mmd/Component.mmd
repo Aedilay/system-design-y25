@@ -28,8 +28,8 @@ flowchart LR
     K[(Kafka)]
 
     subgraph NotificationService["Notification Service"]
-        WS[WS Gateway]
-        RPub[(Redis Pub/Sub)]
+        NC[NotificationController]
+        Firebase[(Firebase)]
     end
 
     G --> FC
@@ -47,5 +47,5 @@ flowchart LR
     CC --> K
     Outbox --> K
     K --> FC
-    K --> WS
-    WS --> RPub
+    K --> NC
+    NC --> Firebase
